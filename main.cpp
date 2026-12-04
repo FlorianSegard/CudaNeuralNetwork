@@ -15,6 +15,34 @@ const int BATCH_SIZE = 64;
 const int INPUT_FEATURES = 3;
 const int OUTPUT_FEATURES = 2;
 
+#include <cuda_runtime.h>
+
+void checkCUDA() {
+    std::cout << "went in the check cuda";
+
+    int deviceCount = 0;
+    cudaError_t err = cudaGetDeviceCount(&deviceCount);
+    if (err != cudaSuccess) {
+        std::cerr << "Erreur CUDA : "
+                  << cudaGetErrorString(err) << std::endl;
+        return;
+    }
+
+    std::cout << "Nombre de GPU CUDA détectés : "
+              << deviceCount << std::endl;
+
+    for (int i = 0; i < deviceCount; ++i) {
+        cudaDeviceProp prop;
+        cudaGetDeviceProperties(&prop, i);
+
+        std::cout << "GPU " << i << " : "
+                  << prop.name << std::endl;
+        std::cout << "Mémoire globale : "
+                  << prop.totalGlobalMem / (1024 * 1024)
+                  << " MB" << std::endl;
+    }
+}
+
 void check_weights(Model* model) {
     std::cout << "------------- WEIGHTS MODEL LAYER 0 ------------- " << std::endl;  
     {
@@ -68,6 +96,13 @@ std::pair<std::vector<Tensor<float>>, std::vector<Tensor<float>>> generateDatase
 }
 
 int main() {
+    std::cout << "\n\n"
+              << "####################################\n"
+              << "### NOUVEAU MAIN MNIST EXECUTE ! ###\n"
+              << "####################################\n\n"
+              << std::flush;
+
+    checkCUDA();
     // Create a model
     bool onGPU = true;
     Model model;

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.18)
 
-set(CMAKE_CUDA_COMPILER /usr/local/cuda/bin/nvcc)
+#set(CMAKE_CUDA_COMPILER /usr/local/cuda/bin/nvcc)
 set(CMAKE_CUDA_ARCHITECTURES "native")
 
 project(TensorTest CUDA CXX)
@@ -20,7 +20,9 @@ set(CMAKE_PREFIX_PATH install/lib/cmake)
 
 find_package(CUDAToolkit REQUIRED)
 find_package(Protobuf REQUIRED)
-find_package(ONNX REQUIRED)
+
+set(ONNX_DIR "$ENV{HOME}/onnx/install/lib/cmake/ONNX")
+find_package(ONNX CONFIG REQUIRED)
 
 add_definitions(-DONNX_ML=1)
 add_definitions(-DONNX_NAMESPACE=onnx)
@@ -64,4 +66,4 @@ add_executable(first_test_model
 )
 
 target_include_directories(first_test_model PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(first_test_model CUDA::cudart onnx_proto ${Protobuf_LIBRARIES})
+target_link_libraries(first_test_model CUDA::cudart ONNX::onnx_proto ${Protobuf_LIBRARIES})

@@ -68,8 +68,8 @@ int main(int argc, char* argv[]) {
         }
     }
 
-    std::string train_path = "/home/alex/CudaNeuralNetwork/onnx_generator/data/Breast_Cancer/train_data.csv";
-    std::string test_path = "/home/alex/CudaNeuralNetwork/onnx_generator/data/Breast_Cancer/test_data.csv";
+    std::string train_path = "/home/flori/CudaNeuralNetwork/onnx_generator/data/Breast_Cancer/train_data.csv";
+    std::string test_path = "/home/flori/CudaNeuralNetwork/onnx_generator/data/Breast_Cancer/test_data.csv";
 
     auto [train_features, train_labels] = TabularLoader::loadCSV(train_path, ',', true);
     auto [test_features, test_labels] = TabularLoader::loadCSV(test_path, ',', true);

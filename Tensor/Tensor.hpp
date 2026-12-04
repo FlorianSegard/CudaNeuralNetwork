@@ -141,6 +141,9 @@ template <class T>
 struct Tensor : TensorView<T> {
     void (*deleter)(void*) = nullptr;
 
+    static void cudaDeleter(void* ptr) { cudaFree(ptr); }
+    static void hostDeleter(void* ptr) { free(ptr); }
+
     Tensor() = default;
     Tensor(int width, int height, bool device = false);
     ~Tensor();
@@ -175,7 +178,6 @@ struct Tensor : TensorView<T> {
 
 template <class T>
 Tensor<T>::Tensor(int width, int height, bool device) {
-    static auto cudaDelete = [](void* ptr) { cudaFree(ptr); };
     this->width = width;
     this->height = height;
     this->device = device;
@@ -184,11 +186,11 @@ Tensor<T>::Tensor(int width, int height, bool device) {
         size_t pitch;
         cudaMallocPitch((void**)&this->buffer, &pitch, this->width * sizeof(T), this->height);
         this->stride = pitch;
-        this->deleter = cudaDelete;
+        this->deleter = cudaDeleter;
     } else {
         this->stride = width * sizeof(T);
         this->buffer = (T*)malloc(this->height * this->stride);
-        this->deleter = free;
+        this->deleter = hostDeleter;
     }
 }
 
@@ -204,6 +206,8 @@ Tensor<T>::~Tensor() {
 template <class T>
 Tensor<T>::Tensor(Tensor&& other) noexcept {
     std::swap((TensorView<T>&)(*this), (TensorView<T>&)(other));
+    this->deleter = other.deleter;
+    other.deleter = nullptr;
 }
 
 template <class T>
@@ -338,6 +342,8 @@ void Tensor<T>::switchDeviceInPlace(bool device) {
     // Allocate new buffer on target device
     T* new_buffer = nullptr;
     size_t new_stride;
+    void (*new_deleter)(void*);
+
 
     if (device) {
         // CPU to GPU
@@ -357,6 +363,7 @@ void Tensor<T>::switchDeviceInPlace(bool device) {
             cudaFree(new_buffer);
             throw std::runtime_error(cudaGetErrorString(err));
         }
+        new_deleter = cudaDeleter;
     } else {
         // GPU to CPU
         new_stride = this->width * sizeof(T);
@@ -374,21 +381,20 @@ void Tensor<T>::switchDeviceInPlace(bool device) {
             free(new_buffer);
             throw std::runtime_error(cudaGetErrorString(err));
         }
+        new_deleter = hostDeleter;
     }
 
     // Free old buffer
-    if (this->buffer) {
-        if (this->device) {
-            cudaFree(this->buffer);
-        } else {
-            free(this->buffer);
-        }
+    if (this->buffer && this->deleter) {
+        this->deleter(this->buffer);
     }
+
 
     // Update tensor properties
     this->buffer = new_buffer;
     this->stride = new_stride;
     this->device = device;
+    this->deleter = new_deleter;
 }
 
 // if transpose in place be careful to change the stride

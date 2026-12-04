@@ -93,7 +93,7 @@ float computeAccuracy(const Tensor<float>& predictions, const std::vector<int>& 
 }
 
 int main(int argc, char* argv[]) {
-    bool onGPU = false;
+    bool onGPU = true;
 
     for (int i = 1; i < argc; i++) {
         std::string arg = argv[i];
@@ -128,8 +128,8 @@ int main(int argc, char* argv[]) {
     model.addLayer(std::make_unique<Softmax>(true));
 
     // Load training data
-    std::string train_images_path = "/home/alex/CudaNeuralNetwork/onnx_generator/data/MNIST/raw/train-images-idx3-ubyte";
-    std::string train_labels_path = "/home/alex/CudaNeuralNetwork/onnx_generator/data/MNIST/raw/train-labels-idx1-ubyte";
+    std::string train_images_path = "/home/flori/CudaNeuralNetwork/onnx_generator/data/MNIST/raw/train-images-idx3-ubyte";
+    std::string train_labels_path = "/home/flori/CudaNeuralNetwork/onnx_generator/data/MNIST/raw/train-labels-idx1-ubyte";
 
     auto [train_images, train_labels] = MNISTLoader::loadMNIST(train_images_path, train_labels_path, true, TRAIN_SAMPLES);
 
@@ -186,8 +186,8 @@ int main(int argc, char* argv[]) {
     }
 
     // Evaluation on test set
-    std::string test_images_path = "/home/alex/CudaNeuralNetwork/onnx_generator/data/MNIST/raw/t10k-images-idx3-ubyte";
-    std::string test_labels_path = "/home/alex/CudaNeuralNetwork/onnx_generator/data/MNIST/raw/t10k-labels-idx1-ubyte";
+    std::string test_images_path = "/home/flori/CudaNeuralNetwork/onnx_generator/data/MNIST/raw/t10k-images-idx3-ubyte";
+    std::string test_labels_path = "/home/flori/CudaNeuralNetwork/onnx_generator/data/MNIST/raw/t10k-labels-idx1-ubyte";
 
     auto [test_images, test_labels] = MNISTLoader::loadMNIST(test_images_path, test_labels_path, true, TEST_SAMPLES);
 
